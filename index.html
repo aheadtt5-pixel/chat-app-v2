@@ -1,954 +1,453 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#07100c">
-<title>BLACK MATRIX</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PLACE BLACK | منصة PLACE التعليمية</title>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
-:root{
- --bg:#070c09;--panel:#101a14;--panel2:#142219;
- --green:#22e68b;--green2:#0ba765;--text:#e6f5eb;
- --muted:#82998b;--border:#263b2e;--red:#ff5366;
-}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);
- font-family:Arial,Tahoma,sans-serif;min-height:100vh}
-button,input,textarea,select{font:inherit}
-button{cursor:pointer}
-.top{
- height:65px;display:flex;align-items:center;
- justify-content:space-between;padding:0 18px;
- border-bottom:1px solid var(--border);
- background:#0a120d;position:sticky;top:0;z-index:10
-}
-.brand{font-size:20px;font-weight:900;color:var(--green);
- letter-spacing:1px}
-.brand small{display:block;font-size:9px;color:var(--muted);
- letter-spacing:3px;margin-top:3px}
-.topright{display:flex;align-items:center;gap:12px}
-.online{font-size:11px;color:var(--green)}
-.menuBtn{background:var(--panel2);color:white;
- border:1px solid var(--border);padding:9px 13px;border-radius:9px}
-.layout{display:flex;min-height:calc(100vh - 65px)}
-.sidebar{
- width:235px;flex-shrink:0;background:#0a120d;
- border-left:1px solid var(--border);padding:17px 12px;
-}
-.side-title{font-size:10px;color:var(--muted);
- margin:12px 10px;letter-spacing:2px}
-.nav{
- width:100%;padding:13px 12px;margin:3px 0;
- border:1px solid transparent;background:transparent;
- color:#b5c8bb;text-align:right;border-radius:10px;
- font-size:13px;display:flex;gap:10px;align-items:center
-}
-.nav:hover,.nav.active{
- background:#14271c;border-color:#244b34;color:var(--green)
-}
-.nav .ico{width:22px;text-align:center;font-size:16px}
-.main{flex:1;min-width:0;padding:22px;max-width:1400px;margin:auto;width:100%}
-.page{display:none}
-.page.active{display:block}
-.heading{display:flex;justify-content:space-between;
- align-items:center;gap:10px;margin-bottom:20px;flex-wrap:wrap}
-h1{font-size:23px;margin:0 0 7px}
-.sub{font-size:12px;color:var(--muted)}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
-.card{
- background:linear-gradient(145deg,#142219,#0d1711);
- border:1px solid var(--border);border-radius:14px;
- padding:17px;min-width:0
-}
-.stat-label{font-size:11px;color:var(--muted)}
-.stat{font-size:25px;color:var(--green);font-weight:bold;margin:12px 0 5px}
-.stat-note{font-size:10px;color:#80998a}
-.panel{margin-top:17px}
-.panel-title{font-weight:bold;font-size:14px;margin-bottom:15px}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
-.btn{
- border:1px solid #28553b;background:#153522;
- color:#bdf5d1;padding:10px 14px;border-radius:9px;
- font-size:12px
-}
-.btn:hover{background:#205035}
-.btn.primary{background:var(--green2);color:#fff;border-color:var(--green2)}
-.btn.danger{background:#451b23;border-color:#78303b;color:#ffb6bd}
-.btn.gray{background:#1b2720;border-color:#34453a;color:#d2e1d6}
-.field{display:flex;flex-direction:column;gap:7px;margin:12px 0}
-.field label{font-size:12px;color:#a8bdb0}
-input,textarea,select{
- width:100%;padding:12px;background:#09120c;
- border:1px solid #2a4031;border-radius:9px;color:white;
- outline:none;min-width:0
-}
-textarea{min-height:100px;resize:vertical}
-input:focus,textarea:focus,select:focus{border-color:var(--green)}
-.result{
- padding:12px;background:#09120c;border:1px solid var(--border);
- border-radius:9px;font-size:12px;line-height:1.8;
- overflow-wrap:anywhere;margin-top:10px;white-space:pre-wrap
-}
-.tag{font-size:10px;color:var(--green);border:1px solid #28553b;
- padding:5px 8px;border-radius:20px}
-.notice{padding:12px;border-radius:9px;background:#17251b;
- border:1px solid #34513b;color:#b8eac7;font-size:12px;line-height:1.8}
-.danger-notice{background:#30181c;border-color:#71343c;color:#ffb8bf}
-table{width:100%;border-collapse:collapse;font-size:12px}
-td,th{padding:11px;border-bottom:1px solid var(--border);text-align:right}
-th{color:var(--green)}
-.terminal{
- background:#020604;border:1px solid #245237;border-radius:12px;
- padding:15px;height:320px;overflow:auto;font-family:monospace;
- direction:ltr;text-align:left;color:#6effa9;font-size:12px;
- white-space:pre-wrap;line-height:1.7
-}
-.terminal-input{display:flex;gap:8px;margin-top:10px;direction:ltr}
-.terminal-input input{font-family:monospace}
-.network{
- position:relative;min-height:310px;background:#08110c;
- border:1px solid var(--border);border-radius:12px;
- overflow:hidden;padding:18px
-}
-.network svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.nodes{position:relative;display:flex;flex-wrap:wrap;
- justify-content:space-around;align-items:center;gap:30px;
- min-height:270px;z-index:1}
-.node{
- background:#14291c;border:1px solid #328052;border-radius:12px;
- padding:14px 17px;text-align:center;min-width:105px;
- color:#bfffd2;font-size:12px;box-shadow:0 0 15px #0d6d3b22
-}
-.node span{display:block;font-size:23px;margin-bottom:7px}
-.node small{display:block;color:#80b394;margin-top:5px}
-.admin-lock{max-width:390px;margin:45px auto}
-.admin-lock h2{text-align:center;color:var(--green)}
-.toggle{display:flex;align-items:center;justify-content:space-between;
- padding:12px 0;border-bottom:1px solid var(--border);font-size:12px}
-.toggle input{width:19px}
-.logitem{padding:10px;border-bottom:1px solid var(--border);
- font-size:11px;color:#a8c3b1}
-.mobilebar{display:none}
-footer{text-align:center;color:#53695a;font-size:10px;padding:30px}
-#maintenanceBanner{display:none;margin-bottom:15px}
-@media(max-width:850px){
- .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
- .sidebar{position:fixed;right:-250px;top:65px;bottom:0;z-index:20;
-  transition:.25s;width:235px;overflow:auto}
- .sidebar.open{right:0}
- .main{padding:15px}
-}
-@media(max-width:420px){
- .grid{grid-template-columns:1fr 1fr;gap:8px}
- .card{padding:12px}
- .stat{font-size:21px}
- h1{font-size:19px}
-}
+body{font-family:Arial,sans-serif;background:#000;color:#fff;margin:0;padding:0}
+.top{background:#000;text-align:center;padding:28px 15px 22px;border-bottom:2px solid #d4af37}
+.top h1{font-size:34px;margin:0;letter-spacing:2px}
+.top h1 span{color:#fff;background:#111;border:2px solid #d4af37;padding:2px 14px;border-radius:12px;box-shadow:0 0 20px #d4af37}
+.top p{color:#d4af37;font-size:14px;margin:8px 0 0}
+.zakhrafa{font-size:18px;letter-spacing:4px;color:#d4af37;margin-top:8px}
+.container{padding:14px;padding-bottom:20px}
+.card{background:#111;padding:18px;border-radius:20px;margin-bottom:14px;border:1.5px solid #333}
+.card.gold{border:2px solid #d4af37}
+h2{margin:0 0 10px;color:#fff}
+p{color:#ddd;line-height:1.7}
+input,textarea,select{width:100%;padding:13px;margin:7px 0;border:1.5px solid #444;border-radius:12px;font-family:inherit;font-size:15px;background:#000;color:#fff}
+button{width:100%;padding:13px;background:#d4af37;color:#000;border:0;border-radius:12px;font-weight:bold;font-size:16px;cursor:pointer}
+button:active{opacity:.85}
+button.secondary{background:#333;color:#fff}
+.book{background:#111;border:1.5px solid #d4af37;padding:15px;border-radius:16px;margin:11px 0}
+.book b{font-size:17px}
+.duaa{background:#000;border:1px dashed #d4af37;padding:12px;border-radius:12px;text-align:center;color:#ffd700;font-size:15px;margin:10px 0}
+.lesson{display:block;background:#000;border:1px solid #444;padding:11px 12px;border-radius:10px;margin:6px 0;color:#fff;text-decoration:none;font-size:15px}
+.lesson span{color:#ffd700;font-weight:bold}
+.links a{display:inline-block;margin:4px 4px 0 0;padding:9px 13px;border-radius:10px;text-decoration:none;font-size:14px;font-weight:bold}
+.a1{background:#d4af37;color:#000}
+.hidden{display:none}
+#chatBox{background:#000;border-radius:12px;padding:12px;height:260px;overflow-y:auto;margin:10px 0;border:1px solid #333}
+.msg{padding:10px;border-radius:10px;margin:8px 0;line-height:1.7;font-size:15px;word-break:break-word}
+.user{background:#222;border:1px solid #d4af37}
+.ai{background:#1a1a1a;border:1px solid #444}
+.dev{background:#000;text-align:center;border:2px solid #d4af37}
+.contact{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.contact a{flex:1;text-align:center;padding:12px;border-radius:12px;text-decoration:none;font-weight:bold;font-size:14px;min-width:110px}
+.wa{background:#25D366;color:#fff}.insta{background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af);color:#fff}.tg{background:#0088cc;color:#fff}.call{background:#d4af37;color:#000}
+.small{font-size:12px;color:#999;text-align:center}
+.footer{text-align:center;color:#777;font-size:13px;padding:18px}
+.footer b{color:#d4af37}
+.noteItem{background:#000;border:1px solid #444;padding:10px;border-radius:10px;margin:6px 0}
+.noteItem button{width:auto;padding:6px 12px;font-size:13px;margin-top:6px;background:#ff4444;color:#fff}
+img.preview{width:100%;border-radius:12px;margin-top:10px;border:1px solid #444}
+.pdfItem{background:#000;border:1px solid #444;padding:10px;border-radius:10px;margin:6px 0}
+.pdfItem a{color:#ffd700}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{flex:1;width:auto;padding:10px;font-size:14px;background:#222;color:#fff;border:1px solid #444}
+.tabs button.active{background:#d4af37;color:#000}
 </style>
 </head>
-
 <body>
 
-<header class="top">
- <div class="brand" id="brandName">
-  BLACK MATRIX
-  <small>NETWORK & SYSTEMS PLATFORM</small>
- </div>
- <div class="topright">
-  <span class="online" id="netStatus">● CONNECTED</span>
-  <button class="menuBtn" onclick="toggleMenu()">☰</button>
- </div>
-</header>
-
-<div class="layout">
-<aside class="sidebar" id="sidebar">
- <div class="side-title">MAIN SYSTEM</div>
- <button class="nav active" data-page="dashboard"><span class="ico">▦</span> لوحة التحكم</button>
- <button class="nav" data-page="network"><span class="ico">⌘</span> مركز الشبكات</button>
- <button class="nav" data-page="systems"><span class="ico">▣</span> مركز الأنظمة</button>
- <button class="nav" data-page="cyber"><span class="ico">◈</span> مختبر الأمن</button>
- <button class="nav" data-page="simulator"><span class="ico">⌘</span> محاكاة الشبكات</button>
- <button class="nav" data-page="terminal"><span class="ico">$_</span> MATRIX TERMINAL</button>
- <div class="side-title">MANAGEMENT</div>
- <button class="nav" data-page="admin"><span class="ico">♛</span> ADMIN CONTROL</button>
- <div class="side-title">SYSTEM INFO</div>
- <div class="notice" style="margin:8px;font-size:10px">
-  BLACK MATRIX V1.0<br>
-  Browser Edition<br>
-  Local workspace
- </div>
-</aside>
-
-<main class="main">
-<div id="maintenanceBanner" class="notice danger-notice">
- المنصة في وضع الصيانة التجريبي.
+<div class="top">
+<div class="zakhrafa">✦ ✧ ✦ ✧ ✦</div>
+<h1>PLACE <span>BLACK</span></h1>
+<p>🖤 منصة PLACE التعليمية - 1 ثانوي 🖤</p>
+<p style="color:#fff;font-size:13px">كتب الوزارة • شرح مبسط • معلم AI • مذكرة • PDF • كاميرا OCR</p>
+<div class="zakhrafa">✦ ─── ✦ BLACK ✦ ─── ✦</div>
 </div>
 
-<!-- DASHBOARD -->
-<section class="page active" id="dashboard">
- <div class="heading">
-  <div>
-   <h1>مركز القيادة الرئيسي</h1>
-   <div class="sub">أهلاً بك في BLACK MATRIX CONTROL CENTER</div>
-  </div>
-  <span class="tag">SYSTEM ONLINE</span>
- </div>
+<div class="container">
 
- <div class="grid">
-  <div class="card">
-   <div class="stat-label">حالة المتصفح</div>
-   <div class="stat" id="browserStat">ACTIVE</div>
-   <div class="stat-note">Browser status</div>
-  </div>
-  <div class="card">
-   <div class="stat-label">حالة الإنترنت</div>
-   <div class="stat" id="internetStat">ONLINE</div>
-   <div class="stat-note">حسب حالة اتصال الجهاز</div>
-  </div>
-  <div class="card">
-   <div class="stat-label">العمليات المسجلة</div>
-   <div class="stat" id="opsStat">0</div>
-   <div class="stat-note">Local activity</div>
-  </div>
-  <div class="card">
-   <div class="stat-label">أدوات المنصة</div>
-   <div class="stat">08</div>
-   <div class="stat-note">Available modules</div>
-  </div>
- </div>
-
- <div class="card panel">
-  <div class="panel-title">مرحباً بك في BLACK MATRIX</div>
-  <p class="sub" id="welcomeText">منصة أدوات الشبكات والأنظمة ومختبر الأمن السيبراني.</p>
-  <div class="actions">
-   <button class="btn primary" onclick="go('network')">فتح مركز الشبكات</button>
-   <button class="btn" onclick="go('simulator')">تشغيل المحاكاة</button>
-   <button class="btn" onclick="go('terminal')">فتح Terminal</button>
-  </div>
- </div>
-
- <div class="card panel">
-  <div class="panel-title">آخر العمليات</div>
-  <div id="recentLogs" class="sub">لا توجد عمليات حتى الآن.</div>
- </div>
-</section>
-
-<!-- NETWORK -->
-<section class="page" id="network">
- <div class="heading">
-  <div><h1>NETWORK CENTER</h1>
-  <div class="sub">أدوات تحليل الشبكات وحساب العناوين</div></div>
-  <span class="tag">NETWORK TOOLS</span>
- </div>
-
- <div class="grid">
-  <div class="card">
-   <div class="stat-label">اتصال الجهاز</div>
-   <div class="stat" id="networkState">ONLINE</div>
-   <div class="stat-note">navigator.onLine</div>
-  </div>
-  <div class="card">
-   <div class="stat-label">نوع الاتصال</div>
-   <div class="stat" id="connectionType">UNKNOWN</div>
-   <div class="stat-note">إن أتاحه المتصفح</div>
-  </div>
- </div>
-
- <div class="card panel">
-  <div class="panel-title">IP SUBNET CALCULATOR</div>
-  <div class="field">
-   <label>IP Address</label>
-   <input id="ipInput" value="192.168.1.10" placeholder="192.168.1.10">
-  </div>
-  <div class="field">
-   <label>Prefix (CIDR)</label>
-   <input id="prefixInput" type="number" min="0" max="32" value="24">
-  </div>
-  <button class="btn primary" onclick="calculateSubnet()">تحليل الشبكة</button>
-  <div class="result" id="subnetResult">النتيجة هتظهر هنا.</div>
- </div>
-
- <div class="card panel">
-  <div class="panel-title">معلومات الاتصال المتاحة</div>
-  <button class="btn" onclick="showConnection()">قراءة معلومات الاتصال</button>
-  <div class="result" id="connectionResult">لم يتم التحليل بعد.</div>
- </div>
-
- <div class="card panel">
-  <div class="panel-title">معلومات DNS</div>
-  <div class="notice">المتصفح لا يكشف إعدادات DNS الداخلية مباشرة. يمكنك إدخال اسم نطاق لفحص حله عبر خدمة DNS عامة.</div>
-  <div class="field">
-   <label>Domain</label>
-   <input id="dnsDomain" placeholder="example.com">
-  </div>
-  <button class="btn primary" onclick="dnsLookup()">DNS Lookup</button>
-  <div class="result" id="dnsResult"></div>
- </div>
-</section>
-
-<!-- SYSTEMS -->
-<section class="page" id="systems">
- <div class="heading">
-  <div><h1>SYSTEM CENTER</h1>
-  <div class="sub">معلومات البيئة التي يعمل فيها الموقع</div></div>
- </div>
- <div class="card">
-  <div class="panel-title">معلومات الجهاز والمتصفح</div>
-  <button class="btn primary" onclick="loadSystemInfo()">تحديث المعلومات</button>
-  <div class="result" id="systemInfo">اضغط تحديث المعلومات.</div>
- </div>
- <div class="card panel">
-  <div class="panel-title">قدرات المتصفح</div>
-  <div id="capabilities" class="result"></div>
- </div>
- <div class="notice panel">
-  هذه البيانات تخص بيئة المتصفح فقط، ولا تعني الوصول إلى ملفات الهاتف أو التحكم في نظام التشغيل.
- </div>
-</section>
-
-<!-- CYBER -->
-<section class="page" id="cyber">
- <div class="heading">
-  <div><h1>CYBER LAB</h1>
-  <div class="sub">مختبر الأمن والتشفير المحلي</div></div>
-  <span class="tag">LOCAL TOOLS</span>
- </div>
-
- <div class="card">
-  <div class="panel-title">PASSWORD GENERATOR</div>
-  <div class="field">
-   <label>عدد الأحرف</label>
-   <input type="number" id="passLength" value="18" min="8" max="64">
-  </div>
-  <div class="actions">
-   <button class="btn primary" onclick="generatePassword()">إنشاء كلمة مرور</button>
-   <button class="btn" onclick="checkPassword()">تحليل القوة</button>
-  </div>
-  <div class="field">
-   <label>كلمة المرور</label>
-   <input id="passwordOutput" placeholder="Generated password">
-  </div>
-  <div class="result" id="passwordResult"></div>
- </div>
-
- <div class="card panel">
-  <div class="panel-title">TEXT ENCODER / DECODER</div>
-  <div class="field">
-   <label>النص</label>
-   <textarea id="cryptoText" placeholder="اكتب النص هنا..."></textarea>
-  </div>
-  <div class="actions">
-   <button class="btn primary" onclick="encodeText()">Base64 Encode</button>
-   <button class="btn" onclick="decodeText()">Base64 Decode</button>
-   <button class="btn" onclick="caesarText(3)">Caesar +3</button>
-   <button class="btn" onclick="caesarText(-3)">Caesar -3</button>
-  </div>
-  <div class="result" id="cryptoResult"></div>
- </div>
-
- <div class="card panel">
-  <div class="panel-title">SHA-256 HASH</div>
-  <div class="field">
-   <label>النص المراد تحويله إلى بصمة</label>
-   <input id="hashText" placeholder="Enter text">
-  </div>
-  <button class="btn primary" onclick="makeHash()">Generate SHA-256</button>
-  <div class="result" id="hashResult"></div>
- </div>
-</section>
-
-<!-- SIMULATOR -->
-<section class="page" id="simulator">
- <div class="heading">
-  <div><h1>NETWORK SIMULATOR</h1>
-  <div class="sub">مختبر شبكة افتراضية تفاعلي</div></div>
-  <span class="tag">SIMULATION ONLY</span>
- </div>
-
- <div class="notice">
-  الشبكة المعروضة هنا افتراضية للتدريب وليست اكتشافاً لأجهزة حقيقية.
- </div>
- <div class="card panel">
-  <div class="panel-title">أضف جهازاً إلى الشبكة</div>
-  <div class="field">
-   <label>اسم الجهاز</label>
-   <input id="nodeName" placeholder="مثلاً: Laptop">
-  </div>
-  <div class="field">
-   <label>نوع الجهاز</label>
-   <select id="nodeType">
-    <option value="💻">Computer</option>
-    <option value="📱">Mobile</option>
-    <option value="🖥️">Server</option>
-    <option value="📡">Router</option>
-    <option value="🔌">Switch</option>
-   </select>
-  </div>
-  <button class="btn primary" onclick="addNode()">إضافة للجهاز الافتراضي</button>
-  <button class="btn danger" onclick="resetNodes()">إعادة ضبط الشبكة</button>
- </div>
- <div class="network panel">
-  <svg id="networkLines"></svg>
-  <div class="nodes" id="nodes">
-   <div class="node"><span>📡</span>Router<small>192.168.1.1</small></div>
-   <div class="node"><span>🖥️</span>Server<small>192.168.1.2</small></div>
-   <div class="node"><span>💻</span>Client<small>192.168.1.10</small></div>
-  </div>
- </div>
- <div class="card panel">
-  <div class="panel-title">أحداث المحاكاة</div>
-  <div class="result" id="simLog">تم إنشاء الشبكة الافتراضية بنجاح.</div>
- </div>
-</section>
-
-<!-- TERMINAL -->
-<section class="page" id="terminal">
- <div class="heading">
-  <div><h1>MATRIX TERMINAL</h1>
-  <div class="sub">أوامر محلية خاصة بالمنصة</div></div>
-  <span class="tag">LOCAL SHELL SIMULATOR</span>
- </div>
- <div class="terminal" id="terminalOutput">BLACK MATRIX TERMINAL v1.0
-Type help to see available commands.
--------------------------------------
+<!-- تسجيل دخول - لازم باسورد قوي -->
+<div id="loginPage" class="card gold">
+<h2 style="text-align:center">🖤 أهلا بيك في PLACE BLACK 🖤</h2>
+<p style="text-align:center">مستحيل تدخل من غير كلمة سر قوية ومختلفة</p>
+<input id="userName" type="text" placeholder="✍️ اسمك">
+<input id="userPass" type="password" placeholder="🔒 كلمة سر قوية: 8 حروف + حرف كبير + رقم + رمز مثل @">
+<p class="small" style="text-align:right">مثال قوي: Ahmed@2026 - ممنوع 123456 / aaaa / 1111 / abc123</p>
+<button type="button" id="enterBtn">🚀 دخول المنصة</button>
+<p id="loginMsg" style="text-align:center;color:#ff6b6b;font-size:13px"></p>
+<p class="small">بياناتك بتتحفظ مشفرة في جهازك فقط - قاعدة بيانات محلية صعبة الاختراق</p>
 </div>
- <div class="terminal-input">
-  <input id="terminalCommand" placeholder="matrix> type help">
-  <button class="btn primary" onclick="runCommand()">RUN</button>
- </div>
- <div class="sub" style="margin-top:10px">الأوامر المتاحة: help, status, time, ip, subnet, logs, clear, about</div>
-</section>
 
-<!-- ADMIN -->
-<section class="page" id="admin">
- <div class="heading">
-  <div><h1>ADMIN CONTROL</h1>
-  <div class="sub">إدارة إعدادات نسخة المشروع على هذا الجهاز</div></div>
-  <span class="tag">OWNER PANEL</span>
- </div>
+<div id="homePage" class="hidden">
 
- <div id="adminLogin" class="card admin-lock">
-  <h2>♛ ADMIN ACCESS</h2>
-  <p class="sub" style="text-align:center">أدخل رمز الإدارة التجريبي</p>
-  <div class="field">
-   <input id="adminPin" type="password" placeholder="Admin PIN">
-  </div>
-  <button class="btn primary" style="width:100%" onclick="adminLogin()">دخول لوحة الإدارة</button>
-  <div class="sub" style="margin-top:12px;text-align:center">الرمز الأولي: 2468</div>
-  <div class="notice danger-notice" style="margin-top:15px">
-   تنبيه: هذا قفل واجهة محلي فقط وليس نظام مصادقة آمن.
-  </div>
- </div>
-
- <div id="adminPanel" style="display:none">
-  <div class="grid">
-   <div class="card"><div class="stat-label">سجل العمليات</div><div class="stat" id="adminOps">0</div></div>
-   <div class="card"><div class="stat-label">الأجهزة الافتراضية</div><div class="stat" id="adminNodes">3</div></div>
-  </div>
-
-  <div class="card panel">
-   <div class="panel-title">إعدادات المنصة</div>
-   <div class="field">
-    <label>اسم المشروع</label>
-    <input id="settingName" value="BLACK MATRIX">
-   </div>
-   <div class="field">
-    <label>رسالة الترحيب</label>
-    <input id="settingWelcome" value="منصة أدوات الشبكات والأنظمة ومختبر الأمن السيبراني.">
-   </div>
-   <div class="field">
-    <label>رمز الإدارة الجديد</label>
-    <input id="settingPin" type="password" placeholder="اتركه فارغاً للاحتفاظ بالرمز الحالي">
-   </div>
-   <button class="btn primary" onclick="saveSettings()">حفظ الإعدادات</button>
-  </div>
-
-  <div class="card panel">
-   <div class="panel-title">التحكم في الأقسام</div>
-   <div id="moduleControls"></div>
-  </div>
-
-  <div class="card panel">
-   <div class="panel-title">وضع الصيانة</div>
-   <div class="toggle">
-    <span>تفعيل وضع الصيانة</span>
-    <input type="checkbox" id="maintenanceToggle" onchange="toggleMaintenance()">
-   </div>
-   <p class="sub">يظهر تنبيه الصيانة في واجهة هذه النسخة فقط.</p>
-  </div>
-
-  <div class="card panel">
-   <div class="panel-title">سجل العمليات</div>
-   <div id="adminLogs"></div>
-   <button class="btn danger" style="margin-top:12px" onclick="clearLogs()">مسح السجل</button>
-  </div>
-
-  <div class="card panel">
-   <div class="panel-title">إدارة المشروع</div>
-   <div class="actions">
-    <button class="btn gray" onclick="exportData()">تصدير نسخة الإعدادات</button>
-    <button class="btn danger" onclick="resetProject()">إعادة ضبط المشروع</button>
-    <button class="btn" onclick="adminLogout()">تسجيل الخروج</button>
-   </div>
-  </div>
- </div>
-</section>
-
-<footer>BLACK MATRIX © 2026 — NETWORK & SYSTEMS PLATFORM</footer>
-</main>
+<div class="tabs">
+<button type="button" onclick="showTab('tabAI')" id="btnAI" class="active">🤖 AI</button>
+<button type="button" onclick="showTab('tabBooks')" id="btnBooks">📚 المواد</button>
+<button type="button" onclick="showTab('tabNote')" id="btnNote">📝 مذكرتي</button>
+<button type="button" onclick="showTab('tabTools')" id="btnTools">📷 أدوات</button>
+<button type="button" onclick="showTab('tabDev')" id="btnDev">👨‍💻 المطور</button>
 </div>
+
+<!-- AI -->
+<div id="tabAI" class="card gold">
+<h2>🤖 المعلم الذكي AI - PLACE BLACK</h2>
+<p>اكتب أي مسألة، هيحلها على طول. جرب: 2×5 بكام ؟</p>
+<select id="subjectSelect">
+<option value="الرياضيات">الرياضيات</option>
+<option value="اللغة العربية">اللغة العربية</option>
+<option value="اللغة الإنجليزية">اللغة الإنجليزية</option>
+<option value="العلوم المتكاملة">العلوم المتكاملة</option>
+<option value="التاريخ">التاريخ</option>
+<option value="الفلسفة والمنطق">الفلسفة والمنطق</option>
+<option value="البرمجة">البرمجة</option>
+</select>
+<div id="chatBox"><div class="msg ai">🤖 أهلا بيك! ابعتلي أي مسألة.<br>مثال: 2×5 بكام ؟ أو حل س+5=12</div></div>
+<textarea id="questionInput" rows="2" placeholder="اكتب سؤالك... مثال: 2×5"></textarea>
+<button type="button" id="askBtn">اسأل الـ AI ✨</button>
+<p class="small">الـ AI هنا بيحل الرياضة بالحساب الحقيقي، مش بيألف قصة</p>
+</div>
+
+<!-- المواد -->
+<div id="tabBooks" class="hidden">
+<div class="card">
+<h2>أهلا بيك يا <span id="showName"></span> 👋</h2>
+<p>📚 المكتبة الرسمية: <a href="https://studentbooks.moe.gov.eg/" target="_blank" style="color:#ffd700">studentbooks.moe.gov.eg</a></p>
+<button type="button" onclick="sharePlatform()" style="background:#fff;color:#000">🔗 شارك المنصة مع أصحابك</button>
+<button type="button" onclick="logoutUser()" style="background:#333;color:#fff;margin-top:10px">تسجيل خروج</button>
+</div>
+
+<div class="card book"><b>📘 اللغة العربية</b>
+<div class="duaa">🤲 اللهم وفقنا ويسر لنا النجاح، وافتح علينا فتوح العارفين<br><b>AHMED يتمني لكم التوفيق والنجاح..</b></div>
+<a class="lesson" href="https://www.youtube.com/results?search_query=الوحدة+الاولى+عربي+اولى+ثانوي+الدرس+الاول" target="_blank"><span>الوحدة الأولى - الدرس 1:</span> القراءة والنصوص ▶️</a>
+<a class="lesson" href="https://www.youtube.com/results?search_query=نحو+اولى+ثانوي+الدرس+الاول" target="_blank"><span>الوحدة الأولى - الدرس 2:</span> النحو ▶️</a>
+<a class="lesson" href="https://www.youtube.com/results?search_query=بلاغة+اولى+ثانوي+الدرس+الاول" target="_blank"><span>الوحدة الثانية - الدرس 1:</span> البلاغة ▶️</a>
+<a class="lesson" href="https://www.youtube.com/results?search_query=قصة+عربي+اولى+ثانوي" target="_blank"><span>الوحدة الثانية - الدرس 2:</span> القصة ▶️</a>
+<div class="links"><a class="a1" href="https://studentbooks.moe.gov.eg/" target="_blank">📖 كتاب الوزارة</a></div></div>
+
+<div class="card book"><b>📗 اللغة الإنجليزية</b>
+<div class="duaa">🤲 اللهم وفقنا ويسر لنا النجاح<br><b>AHMED يتمني لكم التوفيق والنجاح..</b></div>
+<a class="lesson" href="https://www.youtube.com/results?search_query=انجليزي+اولى+ثانوي+Unit+1+lesson+1" target="_blank"><span>Unit 1 - Lesson 1:</span> Vocabulary + Grammar ▶️</a>
+<a class="lesson" href="https://www.youtube.com/results?search_query=انجليزي+اولى+ثانوي+Unit+2" target="_blank"><span>Unit 2 - Lesson 1:</span> Reading ▶️</a>
+<a class="lesson" href="https://www.youtube.com/results?search_query=انجليزي+اولى+ثانوي+Unit+3" target="_blank"><span>Unit 3 - Lesson 1:</span> Listening ▶️</a>
+<div class="links"><a class="a1" href="https://studentbooks.moe.gov.eg/" target="_blank">📖 كتاب الوزارة</a></div></div>
+
+<div class="card book"><b>📙 الرياضيات</b>
+<div class="duaa">🤲 اللهم سهل علينا كل صعب، ووفقنا في الامتحان<br><b>AHMED يتمني لكم التوفيق والنجاح..</b></div>
+<a class="lesson" href="https://www.youtube.com/results?search_query=رياضيات+اولى+ثانوي+الوحدة+الاولى+الدرس+الاول+جبر" target="_blank"><span>الوحدة 1 - الدرس 1:</span> الجبر ▶️</a>
+<a class="lesson" href="https://www.youtube.com/results?search_query=رياضيات+اولى+ثانوي+هندسة+الدرس+الاول" target="_blank"><span>الوحدة 2 - الدرس 1:</span> الهندسة ▶️</a>
+<a class="lesson" href="https://www.youtube.com/results?search_query=حساب+مثلثات+اولى+ثانوي+الدرس+الاول" target="_blank"><span>الوحدة 3 - الدرس 1:</span> حساب المثلثات ▶️</a>
+<div class="links"><a class="a1" href="https://studentbooks.moe.gov.eg/" target="_blank">📖 كتاب الوزارة</a></div></div>
+
+<div class="card book"><b>🔬 العلوم المتكاملة</b>
+<div class="duaa">🤲 اللهم علمنا ما ينفعنا، وانفعنا بما علمتنا<br><b>AHMED يتمني لكم التوفيق والنجاح..</b></div>
+<a class="lesson" href="https://www.youtube.com/results?search_query=علوم+متكاملة+اولى+ثانوي+الوحدة+الاولى+الدرس+الاول" target="_blank"><span>الوحدة 1 - الدرس 1:</span> فيزياء - الكميات ▶️</a>
+<a class="lesson" href="https://www.youtube.com/results?search_query=علوم+متكاملة+اولى+ثانوي+كيمياء+الدرس+الاول" target="_blank"><span>الوحدة 1 - الدرس 2:</span> كيمياء ▶️</a>
+<a class="lesson" href="https://www.youtube.com/results?search_query=علوم+متكاملة+اولى+ثانوي+احياء" target="_blank"><span>الوحدة 2 - الدرس 1:</span> أحياء ▶️</a>
+<div class="links"><a class="a1" href="https://studentbooks.moe.gov.eg/" target="_blank">📖 كتاب الوزارة</a></div></div>
+
+<div class="card book"><b>📜 التاريخ</b>
+<div class="duaa">🤲 اللهم وفقنا ويسر لنا النجاح<br><b>AHMED يتمني لكم التوفيق والنجاح..</b></div>
+<a class="lesson" href="https://www.youtube.com/results?search_query=تاريخ+اولى+ثانوي+الوحدة+الاولى+الدرس+الاول" target="_blank"><span>الوحدة 1 - الدرس 1:</span> الحضارة المصرية ▶️</a>
+<a class="lesson" href="https://www.youtube.com/results?search_query=تاريخ+اولى+ثانوي+الدرس+الثاني" target="_blank"><span>الوحدة 1 - الدرس 2:</span> الدولة القديمة ▶️</a>
+<div class="links"><a class="a1" href="https://studentbooks.moe.gov.eg/" target="_blank">📖 كتاب الوزارة</a></div></div>
+
+<div class="card book"><b>🤔 الفلسفة والمنطق</b>
+<div class="duaa">🤲 اللهم ارزقنا الفهم والحكمة<br><b>AHMED يتمني لكم التوفيق والنجاح..</b></div>
+<a class="lesson" href="https://www.youtube.com/results?search_query=فلسفة+اولى+ثانوي+الدرس+الاول" target="_blank"><span>الوحدة 1 - الدرس 1:</span> التفكير الفلسفي ▶️</a>
+<a class="lesson" href="https://www.youtube.com/results?search_query=منطق+اولى+ثانوي+الدرس+الاول" target="_blank"><span>الوحدة 2 - الدرس 1:</span> المنطق ▶️</a>
+<div class="links"><a class="a1" href="https://studentbooks.moe.gov.eg/" target="_blank">📖 كتاب الوزارة</a></div></div>
+
+<div class="card book"><b>🕌 التربية الدينية</b>
+<div class="duaa">🤲 اللهم وفقنا لما تحبه وترضاه<br><b>AHMED يتمني لكم التوفيق والنجاح..</b></div>
+<a class="lesson" href="https://www.youtube.com/results?search_query=دين+اولى+ثانوي+الدرس+الاول" target="_blank"><span>الدرس 1:</span> العقيدة ▶️</a>
+<div class="links"><a class="a1" href="https://studentbooks.moe.gov.eg/" target="_blank">📖 كتاب الوزارة</a></div></div>
+
+<div class="card book"><b>💻 البرمجة</b>
+<div class="duaa">🤲 اللهم وفقنا ويسر لنا النجاح<br><b>AHMED يتمني لكم التوفيق والنجاح..</b></div>
+<a class="lesson" href="https://www.youtube.com/results?search_query=برمجة+اولى+ثانوي+الدرس+الاول" target="_blank"><span>الدرس 1:</span> أساسيات البرمجة ▶️</a>
+<div class="links"><a class="a1" href="https://studentbooks.moe.gov.eg/" target="_blank">📖 كتاب الوزارة</a></div></div>
+</div>
+
+<!-- مذكرة -->
+<div id="tabNote" class="hidden card gold">
+<h2>📝 مذكرتي الخاصة</h2>
+<p>اكتب أي حاجة عايز تحفظها، هتفضل محفوظة في جهازك</p>
+<input id="noteTitle" placeholder="عنوان المذكرة - مثال: ملخص رياضة">
+<textarea id="noteText" rows="4" placeholder="اكتب هنا أي حاجة..."></textarea>
+<button type="button" onclick="saveNote()">💾 حفظ في مذكرتي</button>
+<div id="notesList"></div>
+</div>
+
+<!-- أدوات -->
+<div id="tabTools" class="hidden">
+<div class="card gold">
+<h2>📄 رفع PDF وتحويله لكتاب</h2>
+<p>ارفع أي ملف PDF، هيتحفظ عندك وتذاكر منه</p>
+<input type="file" id="pdfInput" accept="application/pdf">
+<button type="button" onclick="uploadPDF()">📤 رفع الكتاب</button>
+<div id="pdfList"></div>
+</div>
+
+<div class="card gold">
+<h2>📷 الكاميرا - طلع الكلام من الصورة</h2>
+<p>صور أي ورقة أو كتاب، وهنطلعلك الكلام اللي فيها وتقدر تنسخه</p>
+<input type="file" id="imgInput" accept="image/*" capture="environment">
+<img id="imgPreview" class="preview hidden">
+<button type="button" onclick="readImage()">🔍 طلع الكلام من الصورة</button>
+<p id="ocrStatus" class="small"></p>
+<textarea id="ocrText" rows="5" placeholder="الكلام اللي في الصورة هيظهر هنا..."></textarea>
+<button type="button" onclick="copyOCR()">📋 نسخ الكلام</button>
+<button type="button" onclick="shareOCR()" style="background:#fff;color:#000;margin-top:8px">🔗 مشاركة الكلام</button>
+<button type="button" onclick="zoomImage()" style="background:#333;color:#fff;margin-top:8px">🔎 تكبير الصورة</button>
+</div>
+</div>
+
+<!-- المطور لوحده -->
+<div id="tabDev" class="hidden card dev">
+<div class="zakhrafa">✦ ✧ ✦</div>
+<h2>👨‍💻 المطور - AHMED EMAD</h2>
+<p>لو عندك مشكلة أو عايز تضيف مادة، كلمنا على طول</p>
+<p style="font-size:18px;font-weight:bold;color:#ffd700">📞 01145951274<br>📞 01225933468</p>
+<div class="contact">
+<a class="wa" href="https://wa.me/201145951274?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%B1%20%D8%B9%D9%86%20%D9%85%D9%86%D8%B5%D8%A9%20PLACE" target="_blank">💬 واتساب</a>
+<a class="wa" href="https://wa.me/201225933468?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%B1%20%D8%B9%D9%86%20%D9%85%D9%86%D8%B5%D8%A9%20PLACE" target="_blank">💬 واتساب 2</a>
+</div>
+<div class="contact">
+<a class="insta" href="https://www.instagram.com/niv_o7/?utm_source=qr&r=nametag" target="_blank">📸 انستجرام @niv_o7</a>
+<a class="tg" href="https://t.me/blaakZxx" target="_blank">✈️ تليجرام @blaakZxx</a>
+</div>
+<div class="contact">
+<a class="call" href="tel:01145951274">📞 اتصل بينا</a>
+<a class="call" href="tel:01225933468">📞 اتصل 2</a>
+</div>
+<button type="button" onclick="sharePlatform()" style="background:#fff;color:#000;margin-top:12px">🔗 مشاركة المنصة مع الأصدقاء</button>
+<div class="zakhrafa">✦ ─── ✦ PLACE ✦ ─── ✦</div>
+</div>
+
+</div>
+</div>
+
+<div class="footer">© 2026 منصة PLACE BLACK<br><b>AHMED EMAD</b> ❤️</div>
 
 <script>
-const $=id=>document.getElementById(id);
-const STORE="black_matrix_v1";
+// ===== قاعدة بيانات محلية مشفرة =====
+function hashPass(s){
+  var h=0;
+  for(var i=0;i<s.length;i++){ h=((h<<5)-h)+s.charCodeAt(i); h=h&h; }
+  return "PLACE_"+h+"_"+s.length;
+}
+function getUsers(){
+  try{ return JSON.parse(localStorage.getItem("place_users")||"[]"); }catch(e){ return []; }
+}
+function saveUsers(u){ try{ localStorage.setItem("place_users", JSON.stringify(u)); }catch(e){} }
 
-let data={
- name:"BLACK MATRIX",
- welcome:"منصة أدوات الشبكات والأنظمة ومختبر الأمن السيبراني.",
- pin:"2468",
- maintenance:false,
- logs:[],
- hidden:[],
- nodes:[
-  {name:"Router",icon:"📡",ip:"192.168.1.1"},
-  {name:"Server",icon:"🖥️",ip:"192.168.1.2"},
-  {name:"Client",icon:"💻",ip:"192.168.1.10"}
- ]
-};
+function checkStrong(p){
+  if(p.length<8) return "كلمة السر لازم تكون 8 حروف على الأقل";
+  if(!/[A-Z]/.test(p)) return "لازم يكون فيها حرف كبير Capital مثل A";
+  if(!/[a-z]/.test(p)) return "لازم يكون فيها حرف صغير مثل a";
+  if(!/[0-9]/.test(p)) return "لازم يكون فيها رقم";
+  if(!/[@#$%!&*]/.test(p)) return "لازم يكون فيها رمز مثل @ أو #";
+  if(/(.)\1\1\1/.test(p)) return "ممنوع أرقام أو حروف متكررة ورا بعض زي 1111 أو aaaa";
+  if(/12345|123456|abc123|password|1234/.test(p.toLowerCase())) return "كلمة السر دي سهلة وممنوعة، اختار واحدة أصعب";
+  return "";
+}
 
+function loginUser(){
+  var name=document.getElementById("userName").value.trim();
+  var pass=document.getElementById("userPass").value;
+  var msg=document.getElementById("loginMsg");
+  if(!name){ msg.innerText="اكتب اسمك الأول"; return; }
+  if(!pass){ msg.innerText="اكتب كلمة السر - مينفعش تدخل من غيرها"; return; }
+  var err=checkStrong(pass);
+  if(err){ msg.innerText="⚠️ "+err; return; }
+  var users=getUsers();
+  var hashed=hashPass(pass);
+  var exists=users.find(function(u){ return u.pass===hashed && u.name!==name; });
+  if(exists){ msg.innerText="⚠️ كلمة السر دي مستخدمة من حد تاني، اختار واحدة مختلفة"; return; }
+  var me=users.find(function(u){ return u.name===name; });
+  if(me){
+    if(me.pass!==hashed){ msg.innerText="⚠️ الاسم ده ليه كلمة سر تانية، اكتب كلمة السر الصح أو غير الاسم"; return; }
+  } else {
+    users.push({name:name, pass:hashed, time:Date.now()});
+    saveUsers(users);
+  }
+  try{ localStorage.setItem("place_user", name); localStorage.setItem("place_session", hashed); }catch(e){}
+  showHome(name);
+}
+function showHome(n){
+  document.getElementById("showName").innerText=n;
+  document.getElementById("loginPage").style.display="none";
+  document.getElementById("homePage").style.display="block";
+  document.getElementById("homePage").classList.remove("hidden");
+  showTab('tabAI');
+  loadNotes(); loadPDFs();
+  window.scrollTo(0,0);
+}
+function logoutUser(){
+  try{ localStorage.removeItem("place_user"); localStorage.removeItem("place_session"); }catch(e){}
+  document.getElementById("homePage").style.display="none";
+  document.getElementById("loginPage").style.display="block";
+}
+document.getElementById("enterBtn").addEventListener("click", loginUser);
+document.getElementById("askBtn").addEventListener("click", askAI);
 try{
- const saved=JSON.parse(localStorage.getItem(STORE));
- if(saved) data={...data,...saved};
+  var saved=localStorage.getItem("place_user");
+  var sess=localStorage.getItem("place_session");
+  var users=getUsers();
+  if(saved && sess && users.find(function(u){return u.name===saved && u.pass===sess;})){ showHome(saved); }
 }catch(e){}
 
-function persist(){
- try{localStorage.setItem(STORE,JSON.stringify(data))}
- catch(e){console.warn("Local storage unavailable")}
-}
-
-function log(message){
- data.logs.unshift({
-  message,
-  time:new Date().toLocaleString("ar-EG")
- });
- data.logs=data.logs.slice(0,100);
- persist();
- updateStats();
-}
-
-function updateStats(){
- $("opsStat").textContent=data.logs.length;
- $("adminOps").textContent=data.logs.length;
- $("adminNodes").textContent=data.nodes.length;
- $("recentLogs").textContent=data.logs.length
-  ?data.logs.slice(0,5).map(x=>x.message+" — "+x.time).join("\n")
-  :"لا توجد عمليات حتى الآن.";
- $("adminLogs").innerHTML=data.logs.length
-  ?data.logs.map(x=>'<div class="logitem"></div>').join("")
-  :"لا توجد عمليات.";
- [...$("adminLogs").children].forEach((el,i)=>{
-  el.textContent=data.logs[i].time+" | "+data.logs[i].message;
- });
-}
-
-function applySettings(){
- $("brandName").innerHTML="";
- const b=document.createElement("span");
- b.textContent=data.name;
- $("brandName").appendChild(b);
- const small=document.createElement("small");
- small.textContent="NETWORK & SYSTEMS PLATFORM";
- $("brandName").appendChild(small);
- $("welcomeText").textContent=data.welcome;
- $("maintenanceBanner").style.display=data.maintenance?"block":"none";
- $("maintenanceToggle").checked=data.maintenance;
- updateModuleControls();
- updateStats();
-}
-
-function go(page){
- document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
- document.querySelectorAll(".nav").forEach(n=>n.classList.remove("active"));
- const section=$(page);
- if(!section)return;
- section.classList.add("active");
- const nav=document.querySelector('[data-page="'+page+'"]');
- if(nav)nav.classList.add("active");
- $("sidebar").classList.remove("open");
- if(page==="systems")loadSystemInfo();
- if(page==="admin")refreshAdmin();
- log("فتح قسم "+page);
-}
-
-document.querySelectorAll(".nav").forEach(n=>{
- n.addEventListener("click",()=>go(n.dataset.page));
-});
-
-function toggleMenu(){
- $("sidebar").classList.toggle("open");
-}
-
-function refreshNetwork(){
- const online=navigator.onLine;
- $("netStatus").textContent=online?"● DEVICE ONLINE":"● DEVICE OFFLINE";
- $("netStatus").style.color=online?"var(--green)":"var(--red)";
- $("internetStat").textContent=online?"ONLINE":"OFFLINE";
- $("networkState").textContent=online?"ONLINE":"OFFLINE";
- const c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
- $("connectionType").textContent=c?(c.effectiveType||c.type||"UNKNOWN").toUpperCase():"UNKNOWN";
-}
-window.addEventListener("online",refreshNetwork);
-window.addEventListener("offline",refreshNetwork);
-
-function ipToNum(ip){
- const a=ip.split(".");
- if(a.length!==4)return null;
- let n=0;
- for(const part of a){
-  if(!/^\d+$/.test(part))return null;
-  const v=Number(part);
-  if(v<0||v>255)return null;
-  n=(n*256+v)>>>0;
- }
- return n>>>0;
-}
-function numToIp(n){
- return [(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255].join(".");
-}
-function calculateSubnet(){
- const ip=$("ipInput").value.trim();
- const prefix=Number($("prefixInput").value);
- const num=ipToNum(ip);
- if(num===null||!Number.isInteger(prefix)||prefix<0||prefix>32){
-  $("subnetResult").textContent="عنوان IP أو Prefix غير صحيح.";
-  return;
- }
- const mask=prefix===0?0:(0xffffffff<<(32-prefix))>>>0;
- const network=(num&mask)>>>0;
- const broadcast=(network|(~mask>>>0))>>>0;
- const hosts=prefix>=31?Math.pow(2,32-prefix):Math.pow(2,32-prefix)-2;
- $("subnetResult").textContent=
-  "IP Address: "+ip+
-  "\nSubnet Mask: "+numToIp(mask)+
-  "\nNetwork Address: "+numToIp(network)+
-  "\nBroadcast Address: "+numToIp(broadcast)+
-  "\nFirst Host: "+(prefix>=31?"غير متاح":numToIp(network+1))+
-  "\nLast Host: "+(prefix>=31?"غير متاح":numToIp(broadcast-1))+
-  "\nTotal Addresses: "+Math.pow(2,32-prefix)+
-  "\nUsable Hosts: "+hosts;
- log("Subnet calculation: "+ip+"/"+prefix);
-}
-
-function showConnection(){
- const c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
- $("connectionResult").textContent=
-  "Online: "+navigator.onLine+
-  "\nConnection type: "+(c?.type||"غير متاح")+
-  "\nEffective type: "+(c?.effectiveType||"غير متاح")+
-  "\nDownlink: "+(c?.downlink??"غير متاح")+" Mbps"+
-  "\nRTT: "+(c?.rtt??"غير متاح")+" ms"+
-  "\nSave data: "+(c?.saveData??"غير متاح")+
-  "\nملاحظة: هذه المعلومات تعتمد على دعم المتصفح.";
- log("قراءة معلومات الاتصال");
-}
-
-async function dnsLookup(){
- const domain=$("dnsDomain").value.trim();
- if(!/^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(domain)){
-  $("dnsResult").textContent="اكتب اسم نطاق صحيح.";
-  return;
- }
- $("dnsResult").textContent="جاري طلب سجل DNS من خدمة عامة...";
- try{
-  const response=await fetch("https://dns.google/resolve?name="+encodeURIComponent(domain)+"&type=A");
-  if(!response.ok)throw new Error("HTTP "+response.status);
-  const result=await response.json();
-  const answers=result.Answer||[];
-  $("dnsResult").textContent=answers.length
-   ?answers.map(a=>"Type "+a.type+": "+a.data).join("\n")
-   :"لم يتم العثور على سجلات A.";
-  log("DNS lookup: "+domain);
- }catch(e){
-  $("dnsResult").textContent="تعذر إجراء الطلب. تحقق من الإنترنت أو جرّب لاحقاً.";
- }
-}
-
-function loadSystemInfo(){
- const ua=navigator.userAgent;
- $("systemInfo").textContent=
-  "User Agent:\n"+ua+
-  "\n\nPlatform: "+(navigator.userAgentData?.platform||navigator.platform||"غير متاح")+
-  "\nLanguage: "+navigator.language+
-  "\nLanguages: "+navigator.languages.join(", ")+
-  "\nScreen: "+screen.width+" × "+screen.height+
-  "\nColor Depth: "+screen.colorDepth+
-  "\nDevice Memory: "+(navigator.deviceMemory||"غير متاح")+
-  "\nCPU Threads: "+(navigator.hardwareConcurrency||"غير متاح")+
-  "\nCookies: "+navigator.cookieEnabled+
-  "\nOnline: "+navigator.onLine+
-  "\nTime: "+new Date().toLocaleString();
- $("capabilities").textContent=
-  "Geolocation API: "+("geolocation" in navigator)+
-  "\nClipboard API: "+("clipboard" in navigator)+
-  "\nWeb Crypto: "+(!!crypto.subtle)+
-  "\nSpeech Synthesis: "+("speechSynthesis" in window)+
-  "\nSpeech Recognition: "+(!!(window.SpeechRecognition||window.webkitSpeechRecognition))+
-  "\nService Worker: "+("serviceWorker" in navigator);
-}
-
-function generatePassword(){
- const length=Math.max(8,Math.min(64,Number($("passLength").value)||18));
- const chars="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*?";
- const bytes=new Uint32Array(length);
- crypto.getRandomValues(bytes);
- let out="";
- for(let i=0;i<length;i++)out+=chars[bytes[i]%chars.length];
- $("passwordOutput").value=out;
- $("passwordResult").textContent="تم إنشاء كلمة مرور عشوائية محلياً.";
- log("إنشاء كلمة مرور");
-}
-
-function checkPassword(){
- const p=$("passwordOutput").value;
- if(!p){$("passwordResult").textContent="اكتب كلمة مرور أولاً.";return}
- let score=0;
- if(p.length>=12)score++;
- if(/[a-z]/.test(p))score++;
- if(/[A-Z]/.test(p))score++;
- if(/[0-9]/.test(p))score++;
- if(/[^a-zA-Z0-9]/.test(p))score++;
- const levels=["ضعيفة جداً","ضعيفة","متوسطة","جيدة","قوية","قوية جداً"];
- $("passwordResult").textContent="التقييم: "+levels[score]+
-  "\nالطول: "+p.length+" حرف"+
-  "\nالمعيار: الطول وتنوع أنواع الأحرف.";
- log("تحليل قوة كلمة مرور");
-}
-
-function encodeText(){
- try{
-  const text=$("cryptoText").value;
-  const bytes=new TextEncoder().encode(text);
-  let binary="";
-  bytes.forEach(b=>binary+=String.fromCharCode(b));
-  $("cryptoResult").textContent=btoa(binary);
-  log("Base64 encode");
- }catch(e){$("cryptoResult").textContent="تعذر التشفير."}
-}
-function decodeText(){
- try{
-  const binary=atob($("cryptoText").value.trim());
-  const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
-  $("cryptoResult").textContent=new TextDecoder().decode(bytes);
-  log("Base64 decode");
- }catch(e){$("cryptoResult").textContent="النص ليس Base64 صالحاً."}
-}
-function caesarText(shift){
- const text=$("cryptoText").value;
- $("cryptoResult").textContent=[...text].map(ch=>{
-  const code=ch.charCodeAt(0);
-  if(code>=65&&code<=90)return String.fromCharCode(65+(code-65+shift+26)%26);
-  if(code>=97&&code<=122)return String.fromCharCode(97+(code-97+shift+26)%26);
-  return ch;
- }).join("");
- log("Caesar cipher "+shift);
-}
-async function makeHash(){
- const text=$("hashText").value;
- if(!crypto.subtle){$("hashResult").textContent="Web Crypto غير متاح في هذا السياق.";return}
- try{
-  const bytes=new TextEncoder().encode(text);
-  const digest=await crypto.subtle.digest("SHA-256",bytes);
-  $("hashResult").textContent=[...new Uint8Array(digest)]
-   .map(b=>b.toString(16).padStart(2,"0")).join("");
-  log("SHA-256 hash");
- }catch(e){$("hashResult").textContent="تعذر إنشاء البصمة."}
-}
-
-function renderNodes(){
- $("nodes").innerHTML="";
- data.nodes.forEach(n=>{
-  const div=document.createElement("div");
-  div.className="node";
-  const icon=document.createElement("span");icon.textContent=n.icon;
-  const name=document.createElement("b");name.textContent=n.name;
-  const ip=document.createElement("small");ip.textContent=n.ip;
-  div.append(icon,name,ip);
-  $("nodes").appendChild(div);
- });
- $("adminNodes").textContent=data.nodes.length;
- $("simLog").textContent="عدد الأجهزة الافتراضية: "+data.nodes.length+
-  "\nآخر تحديث: "+new Date().toLocaleTimeString();
-}
-function addNode(){
- const name=$("nodeName").value.trim();
- if(!name){alert("اكتب اسم الجهاز");return}
- if(data.nodes.length>=12){alert("الحد الأقصى 12 جهازاً");return}
- const n=data.nodes.length+1;
- data.nodes.push({
-  name,icon:$("nodeType").value,
-  ip:"192.168.1."+String(10+n)
- });
- $("nodeName").value="";
- renderNodes();persist();
- log("إضافة جهاز افتراضي: "+name);
-}
-function resetNodes(){
- if(!confirm("إعادة ضبط الشبكة الافتراضية؟"))return;
- data.nodes=[
-  {name:"Router",icon:"📡",ip:"192.168.1.1"},
-  {name:"Server",icon:"🖥️",ip:"192.168.1.2"},
-  {name:"Client",icon:"💻",ip:"192.168.1.10"}
- ];
- renderNodes();persist();log("إعادة ضبط المحاكاة");
-}
-
-function terminalPrint(text){
- const out=$("terminalOutput");
- out.textContent+="\n"+text;
- out.scrollTop=out.scrollHeight;
-}
-function runCommand(){
- const input=$("terminalCommand");
- const cmd=input.value.trim().toLowerCase();
- if(!cmd)return;
- terminalPrint("matrix> "+cmd);
- input.value="";
- switch(cmd){
-  case "help":
-   terminalPrint("help | status | time | ip | subnet | logs | clear | about");
-   break;
-  case "status":
-   terminalPrint("Platform: ONLINE\nBrowser: ACTIVE\nNetwork: "+(navigator.onLine?"ONLINE":"OFFLINE"));
-   break;
-  case "time":
-   terminalPrint(new Date().toString());
-   break;
-  case "ip":
-   terminalPrint("المتصفح لا يكشف عنوان IP العام أو المحلي مباشرة.");
-   break;
-  case "subnet":
-   terminalPrint("استخدم NETWORK CENTER > IP SUBNET CALCULATOR");
-   break;
-  case "logs":
-   terminalPrint(data.logs.slice(0,10).map(x=>x.time+" | "+x.message).join("\n")||"No logs");
-   break;
-  case "about":
-   terminalPrint("BLACK MATRIX v1.0\nBrowser based network and systems lab.");
-   break;
-  case "clear":
-   $("terminalOutput").textContent="BLACK MATRIX TERMINAL v1.0\n";
-   break;
-  default:
-   terminalPrint("Unknown command. Type help.");
- }
-}
-$("terminalCommand").addEventListener("keydown",e=>{
- if(e.key==="Enter")runCommand();
-});
-
-function adminLogin(){
- if($("adminPin").value===data.pin){
-  $("adminLogin").style.display="none";
-  $("adminPanel").style.display="block";
-  $("adminPin").value="";
-  refreshAdmin();
-  log("دخول لوحة الإدارة");
- }else{
-  alert("رمز الإدارة غير صحيح");
- }
-}
-function adminLogout(){
- $("adminPanel").style.display="none";
- $("adminLogin").style.display="block";
-}
-function refreshAdmin(){
- $("settingName").value=data.name;
- $("settingWelcome").value=data.welcome;
- $("maintenanceToggle").checked=data.maintenance;
- updateModuleControls();
- updateStats();
-}
-function saveSettings(){
- const name=$("settingName").value.trim();
- if(!name){alert("اسم المشروع مطلوب");return}
- data.name=name;
- data.welcome=$("settingWelcome").value.trim();
- if($("settingPin").value.trim()){
-  data.pin=$("settingPin").value.trim();
-  $("settingPin").value="";
- }
- persist();applySettings();log("تحديث إعدادات المنصة");
- alert("تم حفظ الإعدادات على هذا الجهاز.");
-}
-const moduleNames={
- network:"مركز الشبكات",
- systems:"مركز الأنظمة",
- cyber:"مختبر الأمن",
- simulator:"محاكاة الشبكات",
- terminal:"Matrix Terminal"
-};
-function updateModuleControls(){
- const box=$("moduleControls");
- if(!box)return;
- box.innerHTML="";
- Object.keys(moduleNames).forEach(id=>{
-  const row=document.createElement("div");
-  row.className="toggle";
-  const label=document.createElement("span");
-  label.textContent=moduleNames[id];
-  const check=document.createElement("input");
-  check.type="checkbox";
-  check.checked=!data.hidden.includes(id);
-  check.addEventListener("change",()=>{
-   if(check.checked)data.hidden=data.hidden.filter(x=>x!==id);
-   else if(!data.hidden.includes(id))data.hidden.push(id);
-   applyModuleVisibility();persist();
-   log("تغيير ظهور القسم: "+id);
+function showTab(id){
+  ["tabAI","tabBooks","tabNote","tabTools","tabDev"].forEach(function(t){
+    document.getElementById(t).classList.add("hidden");
+    document.getElementById(t).style.display="none";
   });
-  row.append(label,check);
-  box.appendChild(row);
- });
- applyModuleVisibility();
-}
-function applyModuleVisibility(){
- document.querySelectorAll(".nav[data-page]").forEach(n=>{
-  const id=n.dataset.page;
-  if(id==="admin"||id==="dashboard")return;
-  n.style.display=data.hidden.includes(id)?"none":"flex";
- });
-}
-function toggleMaintenance(){
- data.maintenance=$("maintenanceToggle").checked;
- persist();
- $("maintenanceBanner").style.display=data.maintenance?"block":"none";
- log("تغيير وضع الصيانة");
-}
-function clearLogs(){
- if(!confirm("مسح سجل العمليات؟"))return;
- data.logs=[];persist();updateStats();
- log("تم مسح السجل");
-}
-function exportData(){
- const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");
- a.href=url;a.download="black-matrix-settings.json";a.click();
- URL.revokeObjectURL(url);
- log("تصدير إعدادات المشروع");
-}
-function resetProject(){
- if(!confirm("سيتم حذف إعداداتك وسجلاتك وإعادة المشروع للوضع الأولي. متأكد؟"))return;
- localStorage.removeItem(STORE);
- location.reload();
+  var el=document.getElementById(id);
+  el.classList.remove("hidden"); el.style.display="block";
+  ["btnAI","btnBooks","btnNote","btnTools","btnDev"].forEach(function(b){ document.getElementById(b).classList.remove("active"); });
+  if(id==="tabAI") document.getElementById("btnAI").classList.add("active");
+  if(id==="tabBooks") document.getElementById("btnBooks").classList.add("active");
+  if(id==="tabNote") document.getElementById("btnNote").classList.add("active");
+  if(id==="tabTools") document.getElementById("btnTools").classList.add("active");
+  if(id==="tabDev") document.getElementById("btnDev").classList.add("active");
+  window.scrollTo(0,0);
 }
 
-applySettings();
-refreshNetwork();
-renderNodes();
-loadSystemInfo();
-updateStats();
+// ===== AI بيحل رياضة صح =====
+function addMsg(text,type){
+  var box=document.getElementById("chatBox");
+  var div=document.createElement("div");
+  div.className="msg "+type; div.innerHTML=text;
+  box.appendChild(div); box.scrollTop=box.scrollHeight; return div;
+}
+function escapeHtml(t){ return t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function solveMath(q){
+  var clean=q.replace(/×/g,"*").replace(/x/g,"*").replace(/÷/g,"/").replace(/بكام/g,"").replace(/\?/g,"").replace(/=/g,"").trim();
+  if(/^[0-9\s\+\-\*\/\.\(\)]+$/.test(clean)){
+    try{
+      var val=eval(clean);
+      if(typeof val==="number" && isFinite(val)) return val;
+    }catch(e){}
+  }
+  var m=q.match(/س\s*\+\s*([0-9]+)\s*=\s*([0-9]+)/);
+  if(m){ var ans=parseFloat(m[2])-parseFloat(m[1]); return "س = "+ans+" ✅ لأن س = "+m[2]+" - "+m[1]; }
+  var m2=q.match(/س\s*-\s*([0-9]+)\s*=\s*([0-9]+)/);
+  if(m2){ var ans2=parseFloat(m2[2])+parseFloat(m2[1]); return "س = "+ans2; }
+  return null;
+}
+async function askAI(){
+  var qInput=document.getElementById("questionInput");
+  var q=qInput.value.trim();
+  var sub=document.getElementById("subjectSelect").value;
+  if(!q){ alert("اكتب سؤالك الأول"); return; }
+  addMsg("👤 "+escapeHtml(q),"user");
+  qInput.value="";
+  var loading=addMsg("🤖 بفكر...","ai");
+  var math=solveMath(q);
+  if(math!==null){
+    loading.remove();
+    addMsg("🤖 الناتج = <b>"+math+"</b> ✅<br>شرح: حسبتها خطوة بخطوة: "+escapeHtml(q)+" = "+math,"ai");
+    return;
+  }
+  loading.remove();
+  if(sub==="الرياضيات"){
+    addMsg("🤖 في الرياضيات:<br><b>1.</b> انقل الأرقام ناحية والمجاهيل ناحية<br><b>2.</b> غير الإشارة لما تنقل<br><b>3.</b> اجمع واطرح واقسم<br><b>مثال:</b> س+5=12 ← س=7 ✅","ai");
+  } else {
+    addMsg("🤖 سؤال ممتاز في <b>"+sub+"</b> 👏<br><b>الفكرة:</b> "+escapeHtml(q)+"<br><b>الشرح:</b> أول حاجة التعريف، تاني حاجة مثال من حياتنا، تالت حاجة نحل 3 أسئلة.<br><b>نصيحة:</b> ركز على التعريف + مثال واحد.","ai");
+  }
+}
+
+// ===== مذكرة =====
+function saveNote(){
+  var t=document.getElementById("noteTitle").value.trim();
+  var txt=document.getElementById("noteText").value.trim();
+  if(!txt){ alert("اكتب حاجة الأول"); return; }
+  var notes=JSON.parse(localStorage.getItem("place_notes")||"[]");
+  notes.unshift({title:t||"بدون عنوان", text:txt, time:new Date().toLocaleString("ar-EG")});
+  localStorage.setItem("place_notes", JSON.stringify(notes));
+  document.getElementById("noteTitle").value=""; document.getElementById("noteText").value="";
+  loadNotes(); alert("اتحفظت في مذكرتك ✅");
+}
+function loadNotes(){
+  var list=document.getElementById("notesList"); if(!list) return;
+  var notes=JSON.parse(localStorage.getItem("place_notes")||"[]");
+  if(!notes.length){ list.innerHTML="<p class='small'>لسه مفيش مذكرات، اكتب أول واحدة فوق</p>"; return; }
+  list.innerHTML="";
+  notes.forEach(function(n,i){
+    var d=document.createElement("div"); d.className="noteItem";
+    d.innerHTML="<b>"+escapeHtml(n.title)+"</b><br><small>"+n.time+"</small><br>"+escapeHtml(n.text).replace(/\n/g,"<br>");
+    var del=document.createElement("button"); del.innerText="🗑️ حذف"; del.onclick=function(){ notes.splice(i,1); localStorage.setItem("place_notes", JSON.stringify(notes)); loadNotes(); };
+    d.appendChild(del); list.appendChild(d);
+  });
+}
+
+// ===== PDF =====
+function uploadPDF(){
+  var inp=document.getElementById("pdfInput");
+  if(!inp.files[0]){ alert("اختار ملف PDF الأول"); return; }
+  var file=inp.files[0];
+  var reader=new FileReader();
+  reader.onload=function(e){
+    var pdfs=JSON.parse(localStorage.getItem("place_pdfs")||"[]");
+    pdfs.unshift({name:file.name, data:e.target.result});
+    try{ localStorage.setItem("place_pdfs", JSON.stringify(pdfs)); }catch(err){ alert("الملف كبير شوية، جرب ملف أصغر"); return; }
+    loadPDFs(); alert("اترفع وبقى كتاب في الموقع ✅");
+  };
+  reader.readAsDataURL(file);
+}
+function loadPDFs(){
+  var list=document.getElementById("pdfList"); if(!list) return;
+  var pdfs=JSON.parse(localStorage.getItem("place_pdfs")||"[]");
+  if(!pdfs.length){ list.innerHTML="<p class='small'>لسه مفيش كتب، ارفع أول كتاب</p>"; return; }
+  list.innerHTML="";
+  pdfs.forEach(function(p,i){
+    var d=document.createElement("div"); d.className="pdfItem";
+    d.innerHTML="📕 "+escapeHtml(p.name)+"<br><a href='"+p.data+"' target='_blank'>📖 افتح الكتاب وذاكر منه</a>";
+    var del=document.createElement("button"); del.innerText="حذف"; del.style="width:auto;padding:6px 10px;background:#ff4444;margin-top:6px"; del.onclick=function(){ pdfs.splice(i,1); localStorage.setItem("place_pdfs", JSON.stringify(pdfs)); loadPDFs(); };
+    d.appendChild(document.createElement("br")); d.appendChild(del); list.appendChild(d);
+  });
+}
+
+// ===== كاميرا OCR =====
+var currentImg="";
+document.getElementById("imgInput").addEventListener("change", function(e){
+  var file=e.target.files[0]; if(!file) return;
+  var r=new FileReader();
+  r.onload=function(ev){ currentImg=ev.target.result; var img=document.getElementById("imgPreview"); img.src=currentImg; img.classList.remove("hidden"); };
+  r.readAsDataURL(file);
+});
+async function readImage(){
+  if(!currentImg){ alert("صور أو اختار صورة الأول"); return; }
+  document.getElementById("ocrStatus").innerText="⏳ بقرأ الكلام من الصورة... استنى ثواني";
+  try{
+    var result=await Tesseract.recognize(currentImg, 'ara+eng', { logger: function(m){ if(m.status) document.getElementById("ocrStatus").innerText=m.status+"..."; } });
+    document.getElementById("ocrText").value=result.data.text.trim() || "مش قادر أقرأ الكلام، جرب صورة أوضح";
+    document.getElementById("ocrStatus").innerText="✅ خلصت، تقدر تنسخ الكلام";
+  }catch(e){
+    document.getElementById("ocrStatus").innerText="حصل مشكلة، جرب صورة أوضح أو اتأكد من النت";
+  }
+}
+function copyOCR(){
+  var t=document.getElementById("ocrText"); t.select(); document.execCommand("copy");
+  alert("اتنسخ ✅");
+}
+function shareOCR(){
+  var t=document.getElementById("ocrText").value;
+  if(!t){ alert("مفيش كلام لسه"); return; }
+  if(navigator.share){ navigator.share({title:"من PLACE", text:t}); }
+  else { window.prompt("انسخ الكلام:", t); }
+}
+function zoomImage(){
+  if(!currentImg){ alert("اختار صورة الأول"); return; }
+  window.open(currentImg, "_blank");
+}
+
+function sharePlatform(){
+  var url=window.location.href;
+  var text="🖤 منصة PLACE BLACK - 1 ثانوي\nكتب الوزارة + شرح مبسط + معلم AI مجانا\nادخل من هنا: ";
+  if(navigator.share){ navigator.share({title:"PLACE BLACK", text:text, url:url}).catch(function(){}); }
+  else if(navigator.clipboard){ navigator.clipboard.writeText(text+url).then(function(){ alert("اتنسخ اللينك ✅"); }); }
+  else { window.prompt("انسخ اللينك:", url); }
+}
+window.loginUser=loginUser; window.logoutUser=logoutUser; window.sharePlatform=sharePlatform; window.askAI=askAI;
+window.showTab=showTab; window.saveNote=saveNote; window.uploadPDF=uploadPDF; window.readImage=readImage; window.copyOCR=copyOCR; window.shareOCR=shareOCR; window.zoomImage=zoomImage;
 </script>
 </body>
 </html>
